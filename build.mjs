@@ -85,7 +85,7 @@ function renderBody(body) {
 const firstImage = (body) => (body.match(/!\[[^\]]*\]\(([^)\s]+)/) || body.match(/<img[^>]+src="([^"]+)"/) || [])[1];
 function excerpt(body) {
   const text = body.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/<[^>]+>/g, ' ').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/^\s*(#{1,6}|[-*]|\d+[.)]) /gm, '').replace(/\*+/g, '').replace(/\s+/g, ' ').trim();
+    .replace(/^\s*(#{1,6}|[-*]|\d+[.)]) /gm, '').replace(/\*+/g, '').replace(/(^|\W)_+|_+(?=\W|$)/g, '$1').replace(/\\(.)/g, '$1').replace(/\s+/g, ' ').trim();
   return text.length > 180 ? text.slice(0, 180).replace(/\s\S*$/, '') + '…' : text;
 }
 function fmtDate(d) {
