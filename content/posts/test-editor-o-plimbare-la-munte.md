@@ -10,4 +10,4 @@ Azi am fost la munte cu **toată familia**, iar vremea a fost _minunată_.
 
 Mai jos e o poză de sus, de pe vârf:
 
-![](/images/munte.webp)ă. Data viitoare mergem și cu nepoții.
+ă. Data viitoare mergem și cu nepoții.
