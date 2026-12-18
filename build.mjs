@@ -53,13 +53,18 @@ for (const p of posts) if (p.meta.date && !/^\d{4}-\d{2}-\d{2}/.test(p.meta.date
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const url = (u) => (u.startsWith('/') && !u.startsWith('//') ? BASE + u : u);
 const imgTag = (alt, src) => `<img src="${esc(url(src))}" alt="${esc(alt)}" loading="lazy">`;
+// Markdown backslash escapes (\- \* \[ …) the online editor writes: hide the escaped character
+// from the formatting rules below, then put it back.
+const ESCAPED = (c) => `\u0000${c.charCodeAt(0)}\u0000`;
 function inline(s) {
-  return esc(s)
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => imgTag(alt, src))
+  return esc(String(s).replace(/\\$/, '').replace(/\\([\\`*_{}\[\]()#+\-.!>~|])/g, (_, c) => ESCAPED(c)))
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)(?: &quot;[^)]*&quot;)?\)/g, (_, alt, src) => imgTag(alt, src))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(/(^|[\s(])_([^_\s][^_]*)_(?=$|[\s).,;:!?])/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*|mailto:[^\s)]+)\)/g, (_, text, href) => `<a href="${esc(url(href))}">${text}</a>`)
-    .replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a href="$2">$2</a>');
+    .replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a href="$2">$2</a>')
+    .replace(/\u0000(\d+)\u0000/g, (_, n) => esc(String.fromCharCode(Number(n))));
 }
 // A small Markdown: blank line = new paragraph, "## " = heading, "- " or "1. " = list,
 // a line that is only ![caption](/images/x.jpg) = a photo with its caption,
@@ -68,8 +73,8 @@ function renderBody(body) {
   return body.trim().split(/\n\s*\n/).map((block) => {
     const b = block.trim();
     const lines = b.split('\n');
-    const photos = lines.map((l) => l.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/));
-    if (photos.every(Boolean)) return photos.map((m) => `<figure>${imgTag(m[1], m[2])}${m[1] ? `<figcaption>${esc(m[1])}</figcaption>` : ''}</figure>`).join('\n');
+    const photos = lines.map((l) => l.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)(?: "([^"]*)")?\)$/));
+    if (photos.every(Boolean)) return photos.map((m) => { const cap = m[3] || m[1]; return `<figure>${imgTag(m[1], m[2])}${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`; }).join('\n');
     if (b.startsWith('<')) return b.replace(/(src|href)="(\/[^"]*)"/g, (_, a, u) => `${a}="${esc(url(u))}"`);
     if (/^#{1,6} /.test(b)) return `<h2>${inline(b.replace(/^#{1,6} /, ''))}</h2>`;
     if (lines.every((l) => /^\s*[-*] /.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ''))}</li>`).join('')}</ul>`;
@@ -77,7 +82,7 @@ function renderBody(body) {
     return `<p>${lines.map(inline).join('<br>')}</p>`;
   }).join('\n');
 }
-const firstImage = (body) => (body.match(/!\[[^\]]*\]\(([^)\s]+)\)/) || body.match(/<img[^>]+src="([^"]+)"/) || [])[1];
+const firstImage = (body) => (body.match(/!\[[^\]]*\]\(([^)\s]+)/) || body.match(/<img[^>]+src="([^"]+)"/) || [])[1];
 function excerpt(body) {
   const text = body.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/<[^>]+>/g, ' ').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^\s*(#{1,6}|[-*]|\d+[.)]) /gm, '').replace(/\*+/g, '').replace(/\s+/g, ' ').trim();
@@ -138,6 +143,15 @@ fs.copyFileSync(path.join(ROOT, 'theme.css'), path.join(OUT, 'theme.css'));
 if (fs.existsSync(path.join(ROOT, 'content/images'))) fs.cpSync(path.join(ROOT, 'content/images'), path.join(OUT, 'images'), { recursive: true });
 if (fs.existsSync(path.join(ROOT, 'public'))) fs.cpSync(path.join(ROOT, 'public'), OUT, { recursive: true });
 if (site.domain) fs.writeFileSync(path.join(OUT, 'CNAME'), site.domain + '\n');
+// The online editor's settings: point it at this repository and address, wherever they are now.
+const adminConfig = path.join(OUT, 'admin/config.yml');
+if (fs.existsSync(adminConfig)) {
+  const siteUrl = site.domain ? `https://${site.domain}/` : process.env.SITE_URL;
+  let cfg = fs.readFileSync(adminConfig, 'utf8');
+  if (process.env.GITHUB_REPOSITORY) cfg = cfg.replace(/^(  repo: ).*$/m, `$1${process.env.GITHUB_REPOSITORY}`);
+  if (siteUrl) cfg = cfg.replace(/^((?:site|display)_url: ).*$/gm, `$1${siteUrl}`);
+  fs.writeFileSync(adminConfig, cfg);
+}
 
 // Check every link and photo points at something that exists, so a broken page never goes live.
 const missing = [];

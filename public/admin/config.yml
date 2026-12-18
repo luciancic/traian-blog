@@ -1,0 +1,75 @@
+# Settings for the online editor at <site address>/admin/ (Sveltia CMS).
+# It edits the same files the site is built from; every save goes live in a couple of minutes.
+# The build fills in the real repository name and address, so these stay right after a move.
+backend:
+  name: github
+  repo: luciancic/traian-blog
+  branch: main
+  commit_messages:
+    create: 'Postare nouă: {{slug}}'
+    update: 'Modificare: {{slug}}'
+    delete: 'Șters: {{slug}}'
+    uploadMedia: 'Poză nouă: {{path}}'
+    deleteMedia: 'Poză ștearsă: {{path}}'
+site_url: https://luciancic.github.io/traian-blog/
+display_url: https://luciancic.github.io/traian-blog/
+media_folder: content/images
+public_folder: /images
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1600
+          height: 1600
+slug:
+  encoding: ascii
+  clean_accents: true
+collections:
+  - name: posts
+    label: Postări
+    label_singular: Postare
+    folder: content/posts
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}} · {{date}}'
+    sortable_fields: [date, title]
+    sort_by: { field: date, direction: descending }
+    fields:
+      - { name: title, label: Titlu, widget: string }
+      - { name: date, label: Data, widget: datetime, time_format: false, format: 'YYYY-MM-DD', default: '{{now}}' }
+      - { name: draft, label: Ciornă (nu apare încă pe site), widget: boolean, default: false, required: false }
+      - name: body
+        label: Text și poze
+        widget: richtext
+        buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list]
+        editor_components: [image]
+  - name: pages
+    label: Pagini din meniu
+    label_singular: Pagină
+    folder: content/pages
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { name: title, label: Titlu, widget: string }
+      - { name: order, label: Locul în meniu (1, 2, 3…), widget: number, value_type: int, required: false }
+      - name: body
+        label: Text și poze
+        widget: richtext
+        buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list]
+        editor_components: [image]
+  - name: settings
+    label: Setări site
+    files:
+      - name: site
+        label: Numele și subtitlul site-ului
+        file: site.json
+        fields:
+          - { name: title, label: Numele site-ului, widget: string }
+          - { name: tagline, label: Subtitlu, widget: string, required: false }
+          - { name: footer, label: Text jos pe pagină, widget: string, required: false }
+          - { name: lang, label: Limba site-ului, widget: select, options: [ro, en] }
+          - { name: domain, label: Adresă proprie (doar dacă există), widget: string, required: false }

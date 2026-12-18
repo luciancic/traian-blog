@@ -7,9 +7,10 @@ example: true
 
 ## Pașii
 
-- Deschide blogul pe telefon sau pe calculator și apasă „Scrie”.
-- Pune un titlu și scrie textul. Un rând gol începe un paragraf nou.
-- Apasă „Adaugă poze” ca să pui poze din telefon.
-- Apasă „Publică”. Gata!
+1. Deschide blogul și adaugă **/admin** la sfârșitul adresei (sau apasă scurtătura de pe ecranul telefonului).
+2. Apasă „Postări”, apoi butonul pentru o postare nouă.
+3. Pune un titlu și scrie textul. Poți face un cuvânt **îngroșat**, poți pune subtitluri și liste.
+4. Ca să pui o poză, apasă butonul de poză acolo unde vrei să apară în text și alege poza din telefon.
+5. Apasă „Salvează”. În două minute postarea e pe blog.
 
-Dacă vrei să schimbi ceva mai târziu, deschide postarea și apasă „Modifică”.
+Dacă vrei să schimbi ceva mai târziu, deschizi postarea tot de acolo, o modifici și salvezi din nou.

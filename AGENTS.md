@@ -25,6 +25,7 @@ packages to install). A GitHub workflow builds it and puts it online on every ch
 | Blog posts | `content/posts/<name>.md` |
 | Menu pages ("Despre mine", …) | `content/pages/<name>.md` |
 | Photos | `content/images/` (shown on the site as `/images/<file>`) |
+| The online editor Traian writes posts in (`<site>/admin/`) | `public/admin/config.yml` |
 | Site name, tagline, footer, language, custom address | `site.json` |
 | The whole look: colours, fonts, sizes | `theme.css` (the variables at the top are the main knobs) |
 | Words the site itself shows ("Acasă", month names) | `i18n.mjs` |
@@ -57,6 +58,14 @@ Un rând gol începe un paragraf nou.
 - Menu pages also take `order: 1`, `order: 2`… for their place in the menu.
 - Supported text: paragraphs, `## headings`, `- lists`, `1. lists`, `**bold**`, `*italic*`,
   `[links](https://…)`, photos. A block starting with `<` is kept as HTML.
+
+## How Traian writes posts
+
+He usually writes posts himself in the online editor at `<site address>/admin/` (Sveltia CMS):
+formatting, subtitles and photos placed inside the text. It saves straight to `main`, so its
+commits show up in the history next to yours. Photos it uploads are shrunk and saved as `.webp`.
+If you change what a post file looks like (its front matter fields, the photo folder), update
+`public/admin/config.yml` to match, or the editor will stop showing those fields.
 
 ## Common requests
 
