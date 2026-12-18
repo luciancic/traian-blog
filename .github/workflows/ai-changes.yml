@@ -1,0 +1,38 @@
+# AI helpers (Claude, Codex, Copilot…) often save their work on a side branch instead of main.
+# This checks that the site still builds with their change, then moves it into main so it goes
+# live on its own — the owner never has to review or press "merge". If the build fails, nothing
+# is published and the branch stays as it was, so the AI can see the error and fix it.
+name: Publish AI changes
+on:
+  push:
+    branches-ignore: [main, gh-pages]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: ai-changes
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the site builds with this change
+        run: node build.mjs
+      - name: Move the change into main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout main
+          git merge --no-edit "origin/$GITHUB_REF_NAME"
+          node build.mjs
+          git push origin main
+      - name: Publish
+        run: gh workflow run publish.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
